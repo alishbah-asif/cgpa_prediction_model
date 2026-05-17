@@ -1,0 +1,532 @@
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────
+\usepackage[margin=1in]{geometry}       % page margins
+\usepackage{graphicx}                   % for inserting images
+\usepackage{booktabs}                   % professional tables
+\usepackage{array}                      % extended table formatting
+\usepackage{amsmath}                    % math equations
+\usepackage{hyperref}                   % clickable links
+\usepackage{xcolor}                     % custom colours
+\usepackage{setspace}                   % line spacing
+\usepackage{titlesec}                   % heading formatting
+\usepackage{caption}                    % caption formatting
+\usepackage{float}                      % [H] figure placement
+\usepackage{parskip}                    % paragraph spacing
+\usepackage{enumitem}                   % list formatting
+\usepackage{fancyhdr}                   % headers and footers
+\usepackage[T1]{fontenc}                % font encoding
+
+% ── Colours ───────────────────────────────────────────────
+\definecolor{darkblue}{HTML}{0f3460}
+\definecolor{purple}{HTML}{533483}
+\definecolor{lightblue}{HTML}{eef2f7}
+
+% ── Heading Styles ────────────────────────────────────────
+\titleformat{\section}{\Large\bfseries\color{darkblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{purple}}{}{0em}{}
+
+% ── Page Header/Footer ─────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textcolor{darkblue}{\small Probability \& Statistics Project}}
+\lhead{\textcolor{darkblue}{\small CGPA Prediction Model}}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Hyperlink Setup ───────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    urlcolor=purple,
+    citecolor=darkblue
+}
+
+% ── Caption Setup ─────────────────────────────────────────
+\captionsetup{font=small, labelfont=bf, textfont=it}
+
+% ── Line Spacing ──────────────────────────────────────────
+\onehalfspacing
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ── COVER PAGE ──────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\LARGE\bfseries\color{darkblue} NATIONAL UNIVERSITY OF COMPUTING\\[0.4cm]
+    AND EMERGING SCIENCES}
+
+    \vspace{0.8cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{0.8cm}
+
+    {\LARGE\bfseries\color{purple} CGPA PREDICTION MODEL}
+
+    \vspace{2cm}
+
+    \begin{tabular}{@{}ll@{}}
+        \textbf{Members:} & Team semester project developed collaboratively. \\[0.6cm]
+                          
+        \textbf{Subject:} & Probability and Statistics \\[0.6cm]
+        \textbf{Submitted to:} & Sir Hazber Samson \\[0.6cm]
+        \textbf{Due Date:} & May 5, 2026 \\
+    \end{tabular}
+
+    \vfill
+    \rule{\textwidth}{0.8pt}
+\end{titlepage}
+
+% ── TABLE OF CONTENTS ──────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Academic performance, measured by Cummulative Grade Point Average (CGPA), is a crucial indicator of a student's educational success and future career prospects. Understanding the factors that influence CGPA is of significant importance to educators, policymakers, and parents alike. This project aims to identify and quantify the key determinants of student CGPA using a rich dataset of \textbf{2,392 students} sourced from Kaggle's student performance repository.
+
+The study employs both classical statistical methods --- specifically \textbf{Multiple Linear Regression (MLR)} --- and a modern machine learning approach --- \textbf{Random Forest Regression} --- to model GPA as a function of seven independent variables capturing lifestyle, academic engagement, and parental involvement. The comparative analysis between these two approaches provides valuable insights into predictive accuracy and the relative importance of each explanatory variable.
+
+The findings of this study have practical implications: by identifying significant predictors of CGPA, schools and families can focus interventions more effectively, reducing absenteeism, encouraging tutoring, and promoting balanced extracurricular participation.
+
+% ============================================================
+\section{Literature Review}
+% ============================================================
+
+Predicting students' \textbf{cumulative grade point average (CGPA)} is important for understanding academic performance and identifying students who may need support. Many studies have explored factors affecting CGPA, but most focus on a limited number of variables. This study considers multiple factors together to provide a more accurate and comprehensive analysis.
+
+\textbf{Weekly study time} is one of the most important predictors of academic performance. Research shows that students who spend more time studying tend to achieve higher CGPA. Regular study improves understanding and exam performance, although the quality of study also plays an important role.
+
+\textbf{Absences} are another critical factor. Students who miss classes often perform poorly because they lose important learning opportunities. Attendance is therefore considered a strong predictor of academic success.
+
+\textbf{Tutoring} provides additional academic support and helps students understand difficult topics. Students who attend tutoring sessions often show improvement in their grades. However, tutoring is sometimes used by weaker students, so its effect may vary.
+
+\textbf{Parental support} also plays a key role in academic achievement. Supportive parents provide motivation, guidance, and a positive learning environment, which helps students perform better academically.
+
+\textbf{Extracurricular activities} have mixed effects. Moderate participation can improve skills such as time management and discipline, leading to better academic performance. However, excessive involvement may reduce study time and negatively affect CGPA.
+
+Similarly, \textbf{sports participation} has both positive and negative impacts. While sports improve physical health and reduce stress, too much involvement can reduce time available for studies. Therefore, maintaining a balance is important.
+
+Previous studies have several limitations. Many focus on only a few variables, use simple statistical methods, and rely on small datasets. These limitations reduce the accuracy of their findings.
+
+This study improves upon previous research by analyzing multiple variables together, including study time, absences, tutoring, parental support, extracurricular activities, and sports. This multivariate approach provides a more complete and reliable understanding of factors affecting CGPA.
+
+% ============================================================
+\section{Description of Variables and Data}
+% ============================================================
+
+The dataset was sourced from \textbf{Kaggle} and contains 2,392 student observations with \textbf{no missing values}. All eight variables are described in Table~\ref{tab:variables}.
+
+\begin{table}[H]
+    \centering
+    \caption{Variable Description}
+    \label{tab:variables}
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Variable} & \textbf{Type} & \textbf{Range} & \textbf{Description} \\
+        \midrule
+        GPA (Dependent)       & Continuous & 0.00--4.00      & Grade Point Average \\
+        ParentalEducation     & Ordinal    & 0--4            & Parental education level \\
+        StudyTimeWeekly       & Continuous & 0.00--19.98 hrs & Average weekly study hours \\
+        Absences              & Discrete   & 0--29 days      & School days absent \\
+        Tutoring              & Binary     & 0/1             & Tutoring received (Yes=1) \\
+        ParentalSupport       & Ordinal    & 0--4            & Level of parental support \\
+        Extracurricular       & Binary     & 0/1             & Extracurricular participation \\
+        Sports                & Binary     & 0/1             & Sports participation \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Data Source:} The dataset was retrieved from Kaggle and loaded using Python's \texttt{pandas} library. All 2,392 observations were retained as no missing values were detected across any of the eight variables.
+
+% ============================================================
+\section{Task 1 --- Data Collection and Loading}
+% ============================================================
+
+The data was loaded from an Excel file (\texttt{Student\_performance\_significant.xlsx}) using Python's \texttt{pandas} library. Key steps performed:
+
+\begin{enumerate}
+    \item Imported the dataset using \texttt{pd.read\_excel()} --- confirmed shape: 2,392 rows $\times$ 8 columns.
+    \item Verified column data types: GPA and StudyTimeWeekly are \texttt{float64}; all others are \texttt{int64}.
+    \item Confirmed zero missing values across all eight variables.
+    \item Selected and retained the eight relevant columns for the project model.
+\end{enumerate}
+
+\subsection*{Sample Data (First 5 Rows)}
+
+\begin{table}[H]
+    \centering
+    \caption{First 5 Rows of Dataset}
+    \begin{tabular}{cccccccc}
+        \toprule
+        ParEd & StudyTime & Absences & Tutoring & ParSupport & Extra & Sports & GPA \\
+        \midrule
+        2 & 19.83 & 7  & 1 & 2 & 0 & 0 & 2.929 \\
+        1 & 15.41 & 0  & 0 & 1 & 0 & 0 & 3.043 \\
+        3 & 4.21  & 26 & 0 & 2 & 0 & 0 & 0.113 \\
+        3 & 10.03 & 14 & 0 & 3 & 1 & 0 & 2.054 \\
+        2 & 4.67  & 17 & 1 & 3 & 0 & 0 & 1.288 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ============================================================
+\section{Task 2 --- Summary Statistics}
+% ============================================================
+
+Summary statistics were computed for each variable using Python's \texttt{describe()} function and manual calculations. Results are presented in Table~\ref{tab:summary}.
+
+\begin{table}[H]
+    \centering
+    \caption{Summary Statistics for All Variables}
+    \label{tab:summary}
+    \small
+    \begin{tabular}{lrrrrrrrr}
+        \toprule
+        \textbf{Variable} & \textbf{Mean} & \textbf{Median} & \textbf{Mode} & \textbf{Q1} & \textbf{Q3} & \textbf{Min} & \textbf{Max} & \textbf{IQR} \\
+        \midrule
+        ParentalEducation & 1.75  & 2.00  & 2.0  & 1.00 & 2.00  & 0.0 & 4.00  & 1.00  \\
+        StudyTimeWeekly   & 9.77  & 9.71  & 0.0  & 5.04 & 14.41 & 0.0 & 19.98 & 9.37  \\
+        Absences          & 14.54 & 15.00 & 13.0 & 7.00 & 22.00 & 0.0 & 29.00 & 15.00 \\
+        Tutoring          & 0.30  & 0.00  & 0.0  & 0.00 & 1.00  & 0.0 & 1.00  & 1.00  \\
+        ParentalSupport   & 2.12  & 2.00  & 2.0  & 1.00 & 3.00  & 0.0 & 4.00  & 2.00  \\
+        Extracurricular   & 0.38  & 0.00  & 0.0  & 0.00 & 1.00  & 0.0 & 1.00  & 1.00  \\
+        Sports            & 0.30  & 0.00  & 0.0  & 0.00 & 1.00  & 0.0 & 1.00  & 1.00  \\
+        GPA               & 1.91  & 1.89  & 0.0  & 1.17 & 2.62  & 0.0 & 4.00  & 1.45  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Interpretation}
+
+\begin{itemize}
+    \item \textbf{GPA:} The mean (1.91) and median (1.89) are nearly identical, indicating a symmetric distribution. The IQR of 1.45 shows moderate spread across the 0--4 scale.
+    \item \textbf{Absences:} High variability (IQR = 15 days, range 0--29) indicates wide differences in student attendance behaviour.
+    \item \textbf{StudyTimeWeekly:} Symmetric distribution (mean = 9.77, median = 9.71) with substantial spread (IQR = 9.37 hours).
+    \item \textbf{ParentalSupport:} Centers at 2 (moderate), spanning 1--3 for the middle 50\% of students.
+    \item \textbf{Binary Variables:} Tutoring (30\%), Extracurricular (38\%), Sports (30\%) participation rates reveal that the majority of students do not participate in these activities (mode = 0 for all).
+\end{itemize}
+
+% ============================================================
+\section{Task 3 --- Box and Whisker Plots}
+% ============================================================
+
+Box and whisker plots were constructed for all eight variables on a single diagram using different colors. Outlier detection was performed using the IQR method (values beyond $1.5 \times \text{IQR}$ from Q1 or Q3).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{boxplot.png}
+    \caption{Box and Whisker Plots --- All Variables (Python Output)}
+    \label{fig:boxplot}
+\end{figure}
+
+\subsection*{Interpretation of Box and Whisker Plot}
+
+The box and whisker plot shows the distribution of all variables in the dataset, including their spread, central values (median), and any possible outliers.
+
+\begin{itemize}
+    \item \textbf{Parental Education:} Values are mostly between 1 and 2. Median is around 2, meaning most parents have a moderate level of education. There is a small outlier near 4, which means a few students have highly educated parents.
+
+    \item \textbf{Study Time Weekly:} Values range widely from 0 to about 20 hours. Median is around 9--10 hours. This shows that students have very different study habits. No strong outliers, but high variation exists.
+
+    \item \textbf{Absences:} This variable has the largest spread (0 to almost 30). Median is around 15. This means some students miss very few classes, while others miss many. High variability suggests attendance differs a lot among students.
+
+    \item \textbf{Tutoring:} Mostly values are 0 or 1. Median is close to 0, meaning most students do not take tutoring. Very little variation.
+
+    \item \textbf{Parental Support:} Values range from 0 to 4. Median is around 2. Indicates moderate support from parents on average. Distribution is fairly balanced.
+
+    \item \textbf{Extracurricular Activities:} Mostly 0 and 1 values. Median is near 0, meaning many students are not involved in extracurriculars. Low variation.
+
+    \item \textbf{Sports:} Similar to extracurricular activities. Most values are 0 or 1. Median close to 0 indicates fewer students participate in sports.
+
+    \item \textbf{CGPA (Dependent Variable):} Values range from 0 to about 4. Median is around 2. This shows average student performance is moderate. No extreme outliers, so CGPA distribution is fairly normal.
+\end{itemize}
+
+\textbf{Overall Insights:}
+\begin{itemize}
+    \item \textbf{Absences and Study Time} show the most variation --- these could strongly affect CGPA.
+    \item \textbf{Tutoring, Sports, and Extracurriculars} have very low variation --- they may have weaker impact.
+    \item \textbf{Parental Education and Support} are moderately spread --- they could influence CGPA to some extent.
+    \item Very few \textbf{outliers} are present, meaning the dataset is mostly consistent and reliable.
+\end{itemize}
+
+% ============================================================
+\section{Task 4 --- Scatter Plot Grid}
+% ============================================================
+
+A full pair plot (scatter matrix) was constructed using Python's \texttt{seaborn} library, displaying scatter plots for every pair of variables. Histograms on the diagonal show marginal distributions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{scatterplot.png}
+    \caption{Scatter Plot Grid (Pair Plot) --- All Variables (Python/Seaborn Output)}
+    \label{fig:scatter}
+\end{figure}
+
+\subsection*{Interpretation of Scatter Plots}
+
+\textbf{Scatter Plot Grid (Pair Plot):}
+
+The scatter plot grid provides a clear visual summary of the dataset. It helps us understand both the distribution of individual variables and their relationships with the dependent variable, CGPA.
+
+\begin{itemize}
+    \item \textbf{Diagonal (Distribution of Variables):} The diagonal of the grid shows histograms for each variable. These histograms explain how the data is distributed. The CGPA graph appears approximately bell-shaped, which means most students have an average CGPA, while very high or very low CGPAs are less common. For variables such as Tutoring and Sports, the histograms show only two values (0 and 1), confirming that these are binary variables representing Yes/No categories.
+
+    \item \textbf{Relationship Between Absences and CGPA:} The scatter plot between Absences and CGPA shows a clear downward trend. This indicates a negative relationship, meaning that as the number of absences increases, CGPA decreases. The pattern is quite strong compared to other variables, suggesting that absences are likely to be one of the most important factors affecting CGPA.
+
+    \item \textbf{Relationship Between Study Time and CGPA:} The plot between Weekly Study Time and CGPA shows an upward trend. This means there is a positive relationship. Students who spend more time studying generally achieve higher CGPAs. Although the points are somewhat spread out, the overall direction is clearly increasing.
+
+    \item \textbf{Impact of Categorical Variables:} Categorical variables such as Tutoring, Extracurricular Activities, and Parental Support appear as vertical strips in the scatter plots. This happens because they only take values 0 or 1. The CGPA values for both categories overlap significantly, which suggests that these variables may have a weaker or less direct impact on CGPA compared to variables like absences and study time.
+\end{itemize}
+
+\textbf{Conclusion:} The scatter plot grid shows that some variables have clear relationships with CGPA. In particular, Absences have a strong negative effect, while Study Time has a positive effect. Other variables appear to have a smaller influence. Overall, the presence of these patterns indicates that the dataset is suitable for applying Multiple Linear Regression to predict CGPA.
+
+\subsection*{Correlation of Each Variable with GPA}
+
+\begin{table}[H]
+    \centering
+    \caption{Pearson Correlation with GPA}
+    \begin{tabular}{llcc}
+        \toprule
+        \textbf{Variable} & \textbf{r value} & \textbf{Direction} & \textbf{Strength} \\
+        \midrule
+        ParentalEducation & $r = -0.036$ & Negative & Weak \\
+        StudyTimeWeekly   & $r = +0.179$ & Positive & Weak \\
+        Absences          & $r = -0.919$ & Negative & \textbf{Strong} \\
+        Tutoring          & $r = +0.145$ & Positive & Weak \\
+        ParentalSupport   & $r = +0.191$ & Positive & Weak \\
+        Extracurricular   & $r = +0.094$ & Positive & Weak \\
+        Sports            & $r = +0.058$ & Positive & Weak \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ============================================================
+\section{Task 5 --- Model Estimation}
+% ============================================================
+
+The dataset was split into \textbf{80\% training} (1,913 observations) and \textbf{20\% testing} (479 observations) using a fixed random seed (42) to ensure reproducibility. Two predictive models were developed for CGPA estimation: Multiple Linear Regression (MLR) and Random Forest Regression.
+
+% ── MLR ───────────────────────────────────────────────
+\subsection{Multiple Linear Regression (MLR)}
+
+Multiple Linear Regression is a statistical technique used to model the linear relationship between a dependent variable and multiple independent variables. In this study, CGPA is modeled as a linear combination of seven predictors.
+
+The general form of the model is:
+
+\begin{equation}
+    \text{CGPA} = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_3 + \beta_4 X_4 + \beta_5 X_5 + \beta_6 X_6 + \beta_7 X_7 + \varepsilon
+\end{equation}
+
+Here, $\beta_0$ represents the intercept, $\beta_1$ to $\beta_7$ represent the coefficients of the independent variables, and $\varepsilon$ represents the error term.
+
+\textbf{Hypothesis Testing Framework}
+
+To determine whether each independent variable has a statistically significant effect on CGPA, hypothesis testing is performed for each coefficient in the regression model.
+
+For every predictor, the following hypotheses are defined:
+
+\textbf{Null Hypothesis ($H_0$):} $\beta_i = 0$  
+This states that the variable has no statistically significant effect on CGPA.
+
+\textbf{Alternative Hypothesis ($H_1$):} $\beta_i \neq 0$  
+This states that the variable has a statistically significant effect on CGPA.
+
+The significance of each variable is evaluated using the t-test provided in the Ordinary Least Squares (OLS) regression output. The t-test examines whether the estimated coefficient is significantly different from zero.
+
+A significance level of 0.05 is used as the decision threshold:
+
+\[
+\alpha = 0.05
+\]
+
+If the p-value associated with a variable is less than 0.05, the null hypothesis is rejected, indicating that the variable has a statistically significant effect on CGPA. If the p-value is greater than or equal to 0.05, the null hypothesis is not rejected, implying that the variable does not have a statistically significant effect.
+
+The estimated regression equation obtained from the Python OLS output is:
+
+\begin{equation}
+\begin{split}
+    \widehat{\text{CGPA}} = &\ 2.5453 + 0.0016(\text{Parental Education}) + 0.0293(\text{Study Time}) \\
+                           &- 0.0997(\text{Absences}) + 0.2563(\text{Tutoring}) \\
+                           &+ 0.1495(\text{Parental Support}) + 0.1890(\text{Extracurricular Activities}) \\
+                           &+ 0.1833(\text{Sports})
+\end{split}
+\end{equation}
+
+
+\begin{table}[H]
+    \centering
+    \caption{MLR Regression Coefficients}
+    \begin{tabular}{lccc} % lccc use kiya hai kyunke 4 columns hain
+        \toprule
+        \textbf{Variable} & \textbf{Coefficient ($\hat{\beta}$)} & \textbf{p-value} & \textbf{Significance} \\
+        \midrule
+        Intercept ($\beta_0$)    & +2.5453 & 0.0000 & Significant  \\
+        ParentalEducation        & +0.0016 & 0.7364 & Non-Significant  \\
+        StudyTimeWeekly          & +0.0293 & 0.0000 & Significant  \\
+        Absences                 & --0.0997 & 0.0000 & Significant  \\
+        Tutoring                 & +0.2563 & 0.0000 & Significant  \\
+        ParentalSupport          & +0.1495 & 0.0000 & Significant  \\
+        Extracurricular          & +0.1890 & 0.0000 & Significant  \\
+        Sports                   & +0.1833 & 0.0000 & Significant  \\
+        \midrule
+        \multicolumn{3}{l}{\textbf{MSE (Test Set)}} & \textbf{0.0402}  \\
+        \multicolumn{3}{l}{\textbf{R$^2$ Score}}    & \textbf{0.9514}  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Interpretation:} The model indicates that Absences negatively affect CGPA, while Tutoring, Parental Support, Extracurricular Activities, and Sports have a positive impact. Study Time also shows a positive contribution, whereas Parental Education is statistically insignificant. Overall, the model explains approximately \textbf{95.1\% of the variation in CGPA}, indicating a strong predictive performance.
+% ── Random Forest ─────────────────────────────────────
+\subsection{Random Forest Regression (Machine Learning)}
+
+Random Forest Regression is an ensemble method that builds multiple decision trees and averages their predictions. A key output is feature importance --- the relative contribution of each variable to predictive accuracy.
+
+\begin{table}[H]
+    \centering
+    \caption{Random Forest Feature Importance}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Variable} & \textbf{Coefficient} & \textbf{\% Variance} & \textbf{Significance} \\
+        \midrule
+        Absences          & 0.8568 & 85.7\% & Significant \\
+        StudyTimeWeekly   & 0.0666 & 6.7\%  & Significant \\
+        ParentalSupport   & 0.0343 & 3.4\%  & Significant \\
+        Tutoring          & 0.0154 & 1.5\%  & Significant \\
+        ParentalEducation & 0.0092 & 0.9\%  & Non-Significant \\
+        Extracurricular   & 0.0092 & 0.9\%  & Significant \\
+        Sports            & 0.0086 & 0.9\%  & Significant \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{MSE (Test Set)}} & \multicolumn{2}{c}{\textbf{0.0591}} \\
+        \multicolumn{2}{l}{\textbf{R$^2$ Score}}    & \multicolumn{2}{c}{\textbf{0.9285}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Absences dominates with \textbf{85.7\% feature importance}, consistent with its strong correlation ($r = -0.919$). All other variables contribute less than 7\% each.
+
+\subsection*{Model Comparison Visualizations}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{model_comparison.png}
+    \caption{Actual vs Predicted GPA --- MLR (left) and Random Forest (right)}
+    \label{fig:comparison}
+\end{figure}
+
+\subsection*{Interpretation of Model Comparison}
+
+\textbf{1. Visual Analysis (Predicted vs.\ Actual):}
+
+In both graphs, the \textbf{red dashed line} represents a ``perfect prediction.'' If a blue or green dot sits exactly on that line, it means the model predicted the GPA perfectly.
+
+\begin{itemize}
+    \item \textbf{MLR Performance:} The dots are very tightly clustered around the red line. This indicates that the linear model is highly accurate at capturing the relationship between the variables.
+    \item \textbf{Random Forest Performance:} While the dots still follow the line closely, they are slightly more scattered or spread out than in the MLR graph.
+\end{itemize}
+
+\textbf{2. Statistical Metrics Comparison:}
+
+\begin{itemize}
+    \item \textbf{Mean Squared Error (MSE):} This measures the average error of our predictions. The MLR model has a lower MSE (\textbf{0.0402}), meaning its predictions are closer to the actual GPAs on average.
+    \item \textbf{$R^2$ Score:} This tells us how much of the variation in GPA is explained by our variables. The MLR model explains \textbf{95.14\%} of the GPA variance, which is slightly higher than the Random Forest's \textbf{92.85\%}.
+\end{itemize}
+
+\textbf{3. Conclusion:} Based on both the visual graphs and the statistical output, the \textbf{Multiple Linear Regression (MLR)} model performed better for this specific dataset. While the Machine Learning model (Random Forest) was very strong, the MLR model provided a more precise fit with lower error. This suggests that the relationship between factors like absences, study time, and GPA in this dataset is primarily \textbf{linear}, making the simpler regression model the most effective tool for prediction.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{mse_chart.png}
+    \caption{MSE Comparison --- Multiple Linear Regression vs Random Forest}
+    \label{fig:mse}
+\end{figure}
+
+\subsection*{Feature Importance (Random Forest Model)}
+
+This chart shows which variables are most important in predicting GPA. A longer bar means the variable has a stronger effect.
+
+\begin{itemize}
+    \item \textbf{Most Important Factor: Absences} --- Absences have the highest importance score by a large margin. This means attendance is the strongest predictor of GPA. The model mainly depends on how often a student misses class.
+    \item \textbf{Other Important Factors:} Weekly Study Time and Parental Support also play a role, but their impact is much smaller than absences. They still help improve the accuracy of predictions.
+    \item \textbf{Significant vs.\ Non-Significant Variables:}
+        \begin{itemize}
+            \item Significant variables: Absences, Study Time, Tutoring, Extracurricular Activities, and Sports --- these have a real effect on GPA.
+            \item Non-significant variable: Parental Education --- this does not have a strong effect on GPA in this dataset.
+        \end{itemize}
+\end{itemize}
+
+\textbf{Conclusion:} The model shows that student behavior, such as attending classes and studying, is more important than background factors like parental education. Reducing absences would have the biggest impact on improving GPA.
+
+\subsection*{Comparative Analysis of Model Accuracy (MSE)}
+
+The lower MSE value for the \textbf{Multiple Linear Regression} model indicates that its predictions were more precise. On average, the distance between the predicted GPA and the actual student GPA was smaller in the linear model than in the machine learning (Random Forest) model.
+
+% ============================================================
+\section{Results and Conclusion}
+% ============================================================
+
+\subsection*{Model Performance Summary}
+
+\begin{table}[H]
+    \centering
+    \caption{Final Model Comparison}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Criterion} & \textbf{MLR} & \textbf{Random Forest} \\
+        \midrule
+        MSE (Test Set)      & \textbf{0.0402} & 0.0591 \\
+        R$^2$ (Test Set)    & \textbf{0.9514 (95.1\%)} & 0.9285 (92.9\%) \\
+        Best Predictor      & Absences ($\beta = -0.0997$) & Absences (85.7\%) \\
+        Non-Significant Var. & ParentalEducation & ParentalEducation \\
+        Better Model        & \textbf{YES} (lower MSE) & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Conclusions}
+
+\begin{enumerate}
+    \item \textbf{Absenteeism} is the single most powerful determinant of student GPA ($r = -0.919$, RF importance = 85.7\%). Schools should prioritise reducing absenteeism as the most impactful intervention.
+    
+    \item \textbf{Multiple Linear Regression} ($R^2 = 95.1\%$, MSE $= 0.0402$) outperforms Random Forest ($R^2 = 92.9\%$, MSE $= 0.0591$), indicating that the underlying relationships are predominantly linear.
+    
+    \item \textbf{Tutoring} (+0.2563), \textbf{Extracurricular} (+0.1890), and \textbf{Sports} (+0.1833) participation are associated with meaningful GPA improvements.
+    
+    \item \textbf{Parental Support} (+0.1495) has a statistically significant positive effect, reinforcing the importance of home environment in academic success.
+    
+    \item \textbf{Parental Education} level is non-significant in both models --- active support matters more than education level per se.
+    
+    \item Both models achieve very high $R^2$ values ($>92\%$), demonstrating that the seven selected variables collectively explain the vast majority of GPA variation.
+\end{enumerate}
+
+In conclusion, this project demonstrates that a simple set of school and home factors can predict student CGPA with high accuracy. Future work could incorporate time-series data, mental health indicators, and socioeconomic variables for a more comprehensive model.
+
+% ============================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item Davis-Kean, P. E. (2005). The influence of parent education and family income on child achievement: The indirect role of parental expectations and the home environment. \textit{Journal of Family Psychology}, 19(2), 294--304.
+    
+    \item Eccles, J. S., \& Barber, B. L. (1999). Student council, volunteering, basketball, or marching band: What kind of extracurricular involvement matters? \textit{Journal of Adolescent Research}, 14(1), 10--43.
+    
+    \item Gottfried, M. A. (2010). Evaluating the relationship between student attendance and achievement in urban elementary and middle schools. \textit{American Educational Research Journal}, 47(2), 434--465.
+    
+    \item Kaggle. (2024). \textit{Student Performance Dataset}. Retrieved from \url{https://www.kaggle.com/}
+    
+    \item Nickow, A., Oreopoulos, P., \& Quan, V. (2020). The impressive effects of tutoring on PreK-12 learning: A systematic review and meta-analysis of the experimental evidence. \textit{NBER Working Paper No. 27476}.
+    
+    \item Nonis, S. A., \& Hudson, G. I. (2010). Performance of college students: Impact of study time and study habits. \textit{Journal of Education for Business}, 85(4), 229--238.
+    
+    \item Scikit-learn Developers. (2024). \textit{Scikit-learn: Machine Learning in Python}. \url{https://scikit-learn.org/}
+    
+    \item Seaborn Development Team. (2024). \textit{Seaborn: Statistical Data Visualization}. \url{https://seaborn.pydata.org/}
+\end{enumerate}
+
+\end{document}
